@@ -236,7 +236,8 @@ If you want to add users after installation, you can add users to the `htpasswd`
 ```bash
 oc delete secret htpass-secret -n openshift-config
 oc create secret generic htpass-secret -n openshift-config --from-file=htpasswd=auth/users.htpasswd
-oc adm policy add-cluster-role-to-user cluster-admin myusername
+oc apply -f auth/group-cluster-admins.yaml
+# oc adm policy add-cluster-role-to-user cluster-admin myusername
 ```
 
 
