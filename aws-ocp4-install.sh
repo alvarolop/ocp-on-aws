@@ -25,7 +25,7 @@ esac
 
 case "$(uname -m)" in
     x86_64*) OS_ARCH=amd64;;
-    arm64*)  OS_ARCH=arm64;;
+    arm64*|aarch64*) OS_ARCH=arm64;;
     *)       OS_ARCH=unknown;;
 esac
 
@@ -38,6 +38,10 @@ if [ "$os_platform" = "unknown" ] || [ "$OS_ARCH" = "unknown" ]; then
     echo "❌ Unsupported operating system ($os_platform) or architecture ($OS_ARCH) detected. Exiting..."
     exit 1
 fi
+
+# Linux reports arm64 as aarch64; the mirror's plain "linux" tarballs are amd64-only
+ocp_platform=$os_platform
+[ "$os_platform" = "linux" ] && [ "$OS_ARCH" = "arm64" ] && ocp_platform=linux-arm64
 
 # VARS
 source $CONFIG_FILE
@@ -225,7 +229,7 @@ function step_install() {
 
     echo "⬇️  Downloading the 'openshift-install' command..."
 
-    curl "${OCP_DOWNLOAD_BASE_URL}/${OPENSHIFT_VERSION}/openshift-install-${os_platform}.tar.gz" -o $CLUSTER_WORKDIR/openshift-install.tar.gz
+    curl "${OCP_DOWNLOAD_BASE_URL}/${OPENSHIFT_VERSION}/openshift-install-${ocp_platform}.tar.gz" -o $CLUSTER_WORKDIR/openshift-install.tar.gz
     tar zxvf $CLUSTER_WORKDIR/openshift-install.tar.gz -C $CLUSTER_WORKDIR
     rm -f $CLUSTER_WORKDIR/openshift-install.tar.gz
     chmod +x $CLUSTER_WORKDIR/openshift-install
@@ -233,7 +237,7 @@ function step_install() {
     #### OC CLI ####
     echo "⬇️  Downloading the 'oc' command..."
 
-    curl "${OCP_DOWNLOAD_BASE_URL}/${OPENSHIFT_VERSION}/openshift-client-${os_platform}.tar.gz" -o $CLUSTER_WORKDIR/oc.tar.gz
+    curl "${OCP_DOWNLOAD_BASE_URL}/${OPENSHIFT_VERSION}/openshift-client-${ocp_platform}.tar.gz" -o $CLUSTER_WORKDIR/oc.tar.gz
     tar zxvf $CLUSTER_WORKDIR/oc.tar.gz -C $CLUSTER_WORKDIR
     rm -f $CLUSTER_WORKDIR/oc.tar.gz
     chmod +x $CLUSTER_WORKDIR/oc
