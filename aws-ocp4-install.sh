@@ -359,7 +359,7 @@ function step_gitops() {
         echo -e "\n[2/2]Deploy the ArgoCD instance"
         helm repo add alvarolop-gitops https://alvarolop.github.io/ocp-gitops-playground/
         helm repo update alvarolop-gitops
-        helm upgrade --install argocd alvarolop-gitops/argocd-config --namespace openshift-gitops \
+        helm upgrade --install argocd alvarolop-gitops/argocd-config --namespace openshift-gitops --create-namespace \
             --set global.namespace=openshift-gitops \
             --set global.clusterName=argocd \
             --set argoRollout.enabled=true \
