@@ -167,8 +167,8 @@ if [[ "$REUSE_AWS_VPC" =~ ^([Tt]rue|[Yy]es|[1])$ ]]; then
         --query 'Subnets[*].SubnetId' \
         --output text)
 
-    # Convert Subnet IDs into a single-line YAML array
-    EXISTING_SUBNETS="subnets: [$(echo $SUBNET_IDS | sed "s/ /', '/g" | sed "s/^/'/;s/$/'/")]"
+    # Convert Subnet IDs into a single-line YAML flow map: vpc: { subnets: [{id: 'a'}, {id: 'b'}] }
+    EXISTING_SUBNETS="vpc: { subnets: [$(echo $SUBNET_IDS | sed "s/ /'}, {id: '/g" | sed "s/^/{id: '/;s/$/'}/")] }"
 
     echo "🔌 Existing subnets are:"
     echo "$EXISTING_SUBNETS"
